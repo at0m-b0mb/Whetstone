@@ -91,11 +91,19 @@ def _fsync(path: Path) -> None:
     every temporary file is fsynced before it is renamed and the directory is
     fsynced after. Without this the tmp-and-rename dance is decorative.
     """
-    fd = os.open(path, os.O_RDONLY)
-    try:
-        os.fsync(fd)
-    finally:
-        os.close(fd)
+    for attempt in range(3):
+        try:
+            fd = os.open(path, os.O_RDONLY)
+        except FileNotFoundError:
+            if attempt < 2:
+                time.sleep(0.1)
+                continue
+            raise
+        try:
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+        break
 
 
 def save_checkpoint(
