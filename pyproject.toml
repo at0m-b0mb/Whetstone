@@ -35,9 +35,14 @@ dependencies = []
 
 [project.optional-dependencies]
 yaml = ["PyYAML>=5.4"]
+
 # Training is a separate install on purpose: the runtime must stay usable on a
 # machine that will never train anything, which is most machines it runs on.
 train = ["mlx>=0.18", "mlx-lm>=0.18", "numpy>=1.24", "tokenizers>=0.20"]
+
+# PyTorch backend for Windows and NVIDIA CUDA systems.
+train-torch = ["torch>=2.1", "numpy>=1.24"]
+
 # numpy is here, not only in [train], because tests/test_corpus.py exercises
 # the shard interleaving in training/data.py — the fix for a validation split
 # that was 100% one source. That regression must be covered in plain CI, not
@@ -56,7 +61,11 @@ Issues = "https://github.com/at0m-b0mb/Whetstone/issues"
 path = "whetstone/version.py"
 
 [tool.hatch.build.targets.wheel]
-packages = ["whetstone"]
+packages = ["whetstone", "training", "training_torch"]
+exclude = [
+    "training_torch/.gitignore",
+    "training_torch/tests/**",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
