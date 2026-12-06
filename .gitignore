@@ -35,3 +35,8 @@ lab/lima/
 # The captured example runs ARE committed — they are the project's proof of work.
 !examples/runs/
 !examples/runs/**
+
+# PyTorch backend checkpoints
+training_torch/checkpoints/
+training_torch/*.pt
+training_torch/*.pth
